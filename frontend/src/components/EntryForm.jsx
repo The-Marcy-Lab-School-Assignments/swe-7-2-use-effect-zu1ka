@@ -1,11 +1,21 @@
-import { createEntry } from '../fetch-helpers';
+import { createEntry } from "../fetch-helpers";
 
-const MOODS = ['😢', '😠', '😐', '😊', '😂'];
+const MOODS = ["😢", "😠", "😐", "😊", "😂"];
 
-const EntryForm = () => {
+const EntryForm = ({ loadEntries }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const form = e.target;
+
+    const title = form.elements.title.value;
+    const date = form.elements.date.value;
+    const mood = form.elements.mood.value;
+    const content = form.elements.content.value;
+
+    const { error } = await createEntry({ title, date, mood, content });
+    if (error) return console.error(error);
+
+    await loadEntries();
     form.reset();
   };
 
@@ -23,7 +33,9 @@ const EntryForm = () => {
       <select id="mood-select" name="mood" required>
         <option value="">-- select --</option>
         {MOODS.map((emoji) => (
-          <option key={emoji} value={emoji}>{emoji}</option>
+          <option key={emoji} value={emoji}>
+            {emoji}
+          </option>
         ))}
       </select>
 
